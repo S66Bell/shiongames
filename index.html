@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>クロス・ヒーローズ｜SHION GAMES</title>
+<style>
+:root{color-scheme:dark;--ink:#edf7ff;--mut:#a3b7ca;--bg:#070d17;--panel:#111d2b;--cyan:#6bffd9;--accent:#ffad68}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#173345,transparent 55%),var(--bg);color:var(--ink);font:500 15px system-ui,sans-serif}main{max-width:1150px;padding:22px clamp(12px,3vw,36px);margin:auto}.top,.bar,.filters,.controls,.overlay div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top{justify-content:space-between;border-bottom:1px solid #426279;padding-bottom:13px}.eyebrow,.num{font:700 12px ui-monospace,monospace;letter-spacing:.25em;color:var(--cyan)}.chip{border:1px solid #51728c;padding:5px 10px;border-radius:20px;font-size:12px}.intro{padding:22px 0 16px}h1{margin:4px 0 8px;font-size:clamp(30px,6.3vw,66px);line-height:1.08;letter-spacing:-.06em}h2{margin:0;font-size:19px}p{margin:6px 0;color:var(--mut)}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #54758e;background:#1c3043;border-radius:8px;padding:9px 13px}button:hover{background:#284760}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}button.primary{background:var(--cyan);color:#081725;border:0;font-weight:900}.fight{position:relative;border-radius:13px 13px 0 0;overflow:hidden;border:1px solid #4f778e;background:#132e42}canvas{display:block;width:100%;height:auto}.overlay{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:12px;background:#07111bd9}.overlay div{justify-content:center}.overlay strong{font-size:clamp(25px,6vw,60px);font-weight:1000;color:var(--cyan);line-height:1.05}.overlay p{margin:0;color:var(--ink)}[hidden]{display:none!important}.bottom{border:1px solid #4f778e;border-top:0;background:#101e2f;padding:10px 14px;border-radius:0 0 13px 13px}.bar{justify-content:space-between}.controls{touch-action:none;margin:10px 0 0}.controls button{touch-action:none;user-select:none}.controls .kick{color:#171a20;background:#ffd399;border-color:#ffd399;font-weight:900}.selection{margin:20px 0;background:#0f1b2a;border:1px solid #3c566d;border-radius:12px;padding:16px}.filters{margin:12px 0}input,select{min-width:0;background:#0b1421;border:1px solid #576c81;border-radius:6px;padding:8px}input{flex:1;min-width:150px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:7px;max-height:340px;overflow:auto;padding:3px}.card{text-align:left;border-left:4px solid var(--c);font-size:13px;padding:9px}.card[aria-pressed=true]{background:#245463;outline:1px solid var(--cyan)}.card small{display:block;color:#c4d6e3;font-size:10px;margin-top:4px}footer{font-size:12px;color:var(--mut);line-height:1.6}a{color:var(--cyan)}kbd{font:inherit;font-weight:800}@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{padding:9px}.controls button{padding:7px 9px}.desktop{display:none}}
+</style></head>
+<body><main>
+<header class="top"><span class="eyebrow">SHION GAMES / 01</span><span class="chip">OFFLINE ARCADE · 非公式ファン作品</span></header>
+<div class="intro"><span class="eyebrow">TOKUSATSU CROSSOVER</span><h1>クロス・ヒーローズ</h1><p>時代を越えて合流せよ。最後は、全員でライダーキック。</p></div>
+<section aria-label="対戦画面"><div class="fight"><canvas id="screen" width="960" height="455" aria-label="格闘アクションの画面"></canvas><div class="overlay" id="overlay"><span class="eyebrow" id="caption">MISSION 01 / 06</span><strong id="result">READY?</strong><p id="detail">ヒーローを選んで、敵に立ち向かおう。</p><div><button id="start" class="primary">バトル開始</button><button id="reset" hidden>最初から</button></div></div></div>
+<div class="bottom"><div class="bar"><span id="status" aria-live="polite"></span><button id="sound" aria-pressed="false">音：オフ</button></div>
+<div class="controls" aria-label="ゲーム操作"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowUp">ジャンプ</button><button data-key="k">ガード</button><button data-key="j">攻撃</button><button class="kick" data-key="l">全員キック</button></div><p class="desktop">キーボード：<kbd>← →</kbd> 移動 ／ <kbd>↑</kbd> ジャンプ ／ <kbd>J</kbd> 攻撃 ／ <kbd>K</kbd> ガード ／ <kbd>L</kbd> 必殺 ／ <kbd>Esc</kbd> ポーズ</p></div></section>
+<section class="selection" aria-labelledby="roster"><div class="bar"><h2 id="roster">ヒーローを選ぶ</h2><span class="num" id="count"></span></div><div class="filters"><input id="search" placeholder="名前で検索（例：クウガ）" aria-label="名前で検索"><select id="filter" aria-label="作品世代"><option value="">すべて</option><option>昭和</option><option>平成</option><option>令和</option><option>戦隊</option><option>番外</option></select><select id="difficulty" aria-label="難易度"><option value="0">やさしい</option><option value="1" selected>ふつう</option><option value="2">むずかしい</option></select></div><div class="grid" id="grid"></div></section>
+<footer>非公式のファンゲームです。公式の画像・映像・音源・ロゴは使用していません。キャラクターの見た目・技の演出はゲーム用に描いた簡易表現です。</footer>
+</main>
+<script>
+
+const $=id=>document.getElementById(id), canvas=$('screen'), g=canvas.getContext('2d');
+const W=960,H=455,FLOOR=368;
+const palette=['#51d5a7','#ff636c','#62b7ff','#b49bff','#ffc163','#54d9e9','#ff8da7','#bccde9'];
+const starter=[
+['昭和','仮面ライダー1号|仮面ライダー2号|仮面ライダーV3|ライダーマン|仮面ライダーX|仮面ライダーアマゾン|仮面ライダーストロンガー|スカイライダー|仮面ライダースーパー1|仮面ライダーZX|仮面ライダーBLACK|仮面ライダーBLACK RX'],
+['平成','仮面ライダークウガ|仮面ライダーアギト|仮面ライダー龍騎|仮面ライダーファイズ|仮面ライダーブレイド|仮面ライダー響鬼|仮面ライダーカブト|仮面ライダー電王|仮面ライダーキバ|仮面ライダーディケイド|仮面ライダーW|仮面ライダーオーズ|仮面ライダーフォーゼ|仮面ライダーウィザード|仮面ライダー鎧武|仮面ライダードライブ|仮面ライダーゴースト|仮面ライダーエグゼイド|仮面ライダービルド|仮面ライダージオウ'],
+['令和','仮面ライダーゼロワン|仮面ライダーセイバー|仮面ライダーリバイ|仮面ライダーバイス|仮面ライダーギーツ|仮面ライダーガッチャード|仮面ライダーガヴ|仮面ライダーゼッツ|仮面ライダーマイス'],
+['戦隊','アカレンジャー|アオレンジャー|キレンジャー|モモレンジャー|ミドレンジャー|ティラノレンジャー|ドラゴンレンジャー|デカレッド|シンケンレッド|ゴーカイレッド|ゴーカイブルー|ゴーカイイエロー|ゴーカイグリーン|ゴーカイピンク|ゴーカイシルバー|ゼンカイザー|ドンモモタロウ|クワガタオージャー|ブンレッド|ゴジュウウルフ|ゴジュウレオン|ゴジュウティラノ|ゴジュウイーグル|ゴジュウユニコーン']
+];
+const extra=[["令和","GMライダー"],["令和","クローンライダー"],["令和","ジエンドライダー"],["令和","ジャマトライダー"],["令和","仮面ライダー1型"],["令和","仮面ライダーXギーツ"],["令和","仮面ライダーアギレラ"],["令和","仮面ライダーアークゼロ"],["令和","仮面ライダーウインド"],["令和","仮面ライダーエスパーダ"],["令和","仮面ライダーエビル"],["令和","仮面ライダーエルド"],["令和","仮面ライダーオルテカ"],["令和","仮面ライダーオーバーデモンズ"],["令和","仮面ライダーカリエス"],["令和","仮面ライダーカリバー"],["令和","仮面ライダーガッチャード"],["令和","仮面ライダーガッチャードデイブレイク"],["令和","仮面ライダーガヴ"],["令和","仮面ライダーキマイラ"],["令和","仮面ライダーキューン"],["令和","仮面ライダーギャーゴ"],["令和","仮面ライダーギンペン"],["令和","仮面ライダーギーツ"],["令和","仮面ライダーグルービー"],["令和","仮面ライダーグレア"],["令和","仮面ライダーグレア2"],["令和","仮面ライダーケイ"],["令和","仮面ライダーケイロウ"],["令和","仮面ライダーケケラ"],["令和","仮面ライダーゲイザー"],["令和","仮面ライダーゲットオーバーデモンズ"],["令和","仮面ライダーサウザー"],["令和","仮面ライダーサーベラ"],["令和","仮面ライダーシロー"],["令和","仮面ライダーシーカー"],["令和","仮面ライダージャオ"],["令和","仮面ライダージャンヌ"],["令和","仮面ライダージュウガ"],["令和","仮面ライダージーン"],["令和","仮面ライダーストリウス"],["令和","仮面ライダースラッシュ"],["令和","仮面ライダーセイバー"],["令和","仮面ライダーセンチュリー"],["令和","仮面ライダーゼッツ"],["令和","仮面ライダーゼロワン"],["令和","仮面ライダーソロモン"],["令和","仮面ライダータイクーン"],["令和","仮面ライダーターボン"],["令和","仮面ライダーダイモン"],["令和","仮面ライダーダット"],["令和","仮面ライダーダパーン"],["令和","仮面ライダーダークアギレラ"],["令和","仮面ライダーティグル"],["令和","仮面ライダーデストリーム"],["令和","仮面ライダーデモンズ"],["令和","仮面ライダーデモンズトルーパー"],["令和","仮面ライダーデュランダル"],["令和","仮面ライダードォーン"],["令和","仮面ライダードラド"],["令和","仮面ライダードレッド"],["令和","仮面ライダーナッジスパロウ"],["令和","仮面ライダーナーゴ"],["令和","仮面ライダーノクス"],["令和","仮面ライダーハクビ"],["令和","仮面ライダーバイス"],["令和","仮面ライダーバスター"],["令和","仮面ライダーバッファ"],["令和","仮面ライダーバルカン"],["令和","仮面ライダーバルキリー"],["令和","仮面ライダーパンクジャック"],["令和","仮面ライダービターガヴ"],["令和","仮面ライダーファルシオン"],["令和","仮面ライダーブッチー"],["令和","仮面ライダーブラーリ"],["令和","仮面ライダーブレイズ"],["令和","仮面ライダーベイク"],["令和","仮面ライダーベイル"],["令和","仮面ライダーベロバ"],["令和","仮面ライダーマオウ"],["令和","仮面ライダーマジェード"],["令和","仮面ライダームトン"],["令和","仮面ライダーメリー"],["令和","仮面ライダーライブ"],["令和","仮面ライダーリガド"],["令和","仮面ライダーリガドΩ"],["令和","仮面ライダーリド"],["令和","仮面ライダーリバイ"],["令和","仮面ライダーレジェンド"],["令和","仮面ライダーレター"],["令和","仮面ライダーロポ"],["令和","仮面ライダーヴァルバラド"],["令和","仮面ライダーヴァレン"],["令和","仮面ライダーヴァンケン"],["令和","仮面ライダーヴラム"],["令和","仮面ライダー亡"],["令和","仮面ライダー剣斬"],["令和","仮面ライダー夢現"],["令和","仮面ライダー最光"],["令和","仮面ライダー滅"],["令和","仮面ライダー迅"],["令和","仮面ライダー雷"],["令和","警備隊ライダー"],["平成","アーマードライダーイドゥン"],["平成","アーマードライダーグリドン"],["平成","アーマードライダーシグルド"],["平成","アーマードライダーセイヴァー"],["平成","アーマードライダータイラント"],["平成","アーマードライダーデューク"],["平成","アーマードライダーナックル"],["平成","アーマードライダーバロン"],["平成","アーマードライダーフィフティーン"],["平成","アーマードライダーブラックバロン"],["平成","アーマードライダーブラーボ"],["平成","アーマードライダーマリカ"],["平成","アーマードライダーマルス"],["平成","アーマードライダー冠"],["平成","アーマードライダー斬月"],["平成","アーマードライダー斬月・真"],["平成","アーマードライダー武神鎧武"],["平成","アーマードライダー邪武"],["平成","アーマードライダー鎧武"],["平成","アーマードライダー黒影"],["平成","アーマードライダー黒影・真"],["平成","アーマードライダー龍玄"],["平成","イマジンが憑依したその他の仮面ライダー"],["平成","仮面ライダー1号"],["平成","仮面ライダー3号"],["平成","仮面ライダー4号"],["平成","仮面ライダーBLACK RX(DCD)"],["平成","仮面ライダーBLACK RX（『プリティ電王』）"],["平成","仮面ライダーBLACK(DCD)"],["平成","仮面ライダーG3"],["平成","仮面ライダーG3(DCD)"],["平成","仮面ライダーG3-X(DCD)"],["平成","仮面ライダーG3マイルド"],["平成","仮面ライダーG4"],["平成","仮面ライダーG電王"],["平成","仮面ライダーNEW電王"],["平成","仮面ライダーW"],["平成","仮面ライダーなでしこ"],["平成","仮面ライダーアギト"],["平成","仮面ライダーアギト(DCD)"],["平成","仮面ライダーアギト(DCD/津上翔一)"],["平成","仮面ライダーアギト（仮面ライダー龍騎）"],["平成","仮面ライダーアクア"],["平成","仮面ライダーアクセル"],["平成","仮面ライダーアナザーアギト"],["平成","仮面ライダーアナザーパラドクス"],["平成","仮面ライダーアビス"],["平成","仮面ライダーアマゾン(DCD)"],["平成","仮面ライダーアーク"],["平成","仮面ライダーイクサ"],["平成","仮面ライダーインペラー"],["平成","仮面ライダーウィザード"],["平成","仮面ライダーウォズ"],["平成","仮面ライダーエクシードギルス(DCD)"],["平成","仮面ライダーエクストリーマー"],["平成","仮面ライダーエグゼイド"],["平成","仮面ライダーエターナル"],["平成","仮面ライダーエボル"],["平成","仮面ライダーオーガ"],["平成","仮面ライダーオーガ(DCD)"],["平成","仮面ライダーオーズ"],["平成","仮面ライダーオーディン"],["平成","仮面ライダーオーマジオウ"],["平成","仮面ライダーカイザ"],["平成","仮面ライダーカノンスペクター"],["平成","仮面ライダーカブト"],["平成","仮面ライダーカブト(DCD)"],["平成","仮面ライダーカリス"],["平成","仮面ライダーカリス(DCD)"],["平成","仮面ライダーガイ"],["平成","仮面ライダーガオウ"],["平成","仮面ライダーガタック"],["平成","仮面ライダーガタック(DCD)"],["平成","仮面ライダーキカイ"],["平成","仮面ライダーキックホッパー"],["平成","仮面ライダーキバ"],["平成","仮面ライダーキバ(DCD)"],["平成","仮面ライダーキバ(DCD/紅渡)"],["平成","仮面ライダーキバ(仮面ライダー電王)"],["平成","仮面ライダーキバーラ"],["平成","仮面ライダーギャレン"],["平成","仮面ライダーギャレン(DCD)"],["平成","仮面ライダーギルス"],["平成","仮面ライダーギンガ"],["平成","仮面ライダークイズ"],["平成","仮面ライダークウガ"],["平成","仮面ライダークウガ(DCD)"],["平成","仮面ライダークロノス"],["平成","仮面ライダークローズ"],["平成","仮面ライダーグリス"],["平成","仮面ライダーグレイブ"],["平成","仮面ライダーグレイブ(DCD)"],["平成","仮面ライダーケタロス"],["平成","仮面ライダーゲイツ"],["平成","仮面ライダーゲンム"],["平成","仮面ライダーコア"],["平成","仮面ライダーコーカサス"],["平成","仮面ライダーゴースト"],["平成","仮面ライダーゴーダ"],["平成","仮面ライダーサイガ"],["平成","仮面ライダーサガ"],["平成","仮面ライダーサソード"],["平成","仮面ライダーザビー"],["平成","仮面ライダーザビー(DCD)"],["平成","仮面ライダーザモナス"],["平成","仮面ライダーシザース"],["平成","仮面ライダーシノビ"],["平成","仮面ライダージオウ"],["平成","仮面ライダージョーカー"],["平成","仮面ライダースカル"],["平成","仮面ライダースナイプ"],["平成","仮面ライダースペクター"],["平成","仮面ライダーゼロスペクター"],["平成","仮面ライダーゼロノス"],["平成","仮面ライダーソーサラー(金色の魔法使い)"],["平成","仮面ライダーゾルダ"],["平成","仮面ライダーゾンジス"],["平成","仮面ライダータイガ"],["平成","仮面ライダーダークカブト"],["平成","仮面ライダーダークカブト(DCD)"],["平成","仮面ライダーダークキバ"],["平成","仮面ライダーダークキバ(DCD)"],["平成","仮面ライダーダークゴースト"],["平成","仮面ライダーダークドライブ"],["平成","仮面ライダーダークネクロムB(ブルー)"],["平成","仮面ライダーダークネクロムP(ピンク)"],["平成","仮面ライダーダークネクロムR(レッド)"],["平成","仮面ライダーダークネクロムY(イエロー)"],["平成","仮面ライダーチェイサー"],["平成","仮面ライダーツクヨミ"],["平成","仮面ライダーディエンド"],["平成","仮面ライダーディエンド(仮面ライダー電王)"],["平成","仮面ライダーディケイド"],["平成","仮面ライダーディケイド(仮面ライダー電王)"],["平成","仮面ライダーデルタ"],["平成","仮面ライダートゥルーブレイブ"],["平成","仮面ライダードライブ"],["平成","仮面ライダードレイク"],["平成","仮面ライダーナイト"],["平成","仮面ライダーナイト(DCD)"],["平成","仮面ライダーネガ電王"],["平成","仮面ライダーネクロム"],["平成","仮面ライダーハッタリ"],["平成","仮面ライダーハート"],["平成","仮面ライダーバース"],["平成","仮面ライダーバース・プロトタイプ"],["平成","仮面ライダーバールクス"],["平成","仮面ライダーパラドクス"],["平成","仮面ライダーパンチホッパー"],["平成","仮面ライダービルド"],["平成","仮面ライダービースト"],["平成","仮面ライダーファイズ"],["平成","仮面ライダーファイズ(DCD)"],["平成","仮面ライダーファム"],["平成","仮面ライダーフォーゼ"],["平成","仮面ライダーブラッド"],["平成","仮面ライダーブレイド"],["平成","仮面ライダーブレイド(DCD)"],["平成","仮面ライダーブレイド(DCD/剣崎一真)"],["平成","仮面ライダーブレイブ"],["平成","仮面ライダーブレン"],["平成","仮面ライダープロトドライブ"],["平成","仮面ライダーヘラクス"],["平成","仮面ライダーベルデ"],["平成","仮面ライダーベルデ(DCD)"],["平成","仮面ライダーポセイドン"],["平成","仮面ライダーポッピー"],["平成","仮面ライダーマッドローグ"],["平成","仮面ライダーマッハ"],["平成","仮面ライダーメイジ"],["平成","仮面ライダーメテオ"],["平成","仮面ライダーライア"],["平成","仮面ライダーラルク"],["平成","仮面ライダーラルク(DCD)"],["平成","仮面ライダーランス"],["平成","仮面ライダーランス(DCD)"],["平成","仮面ライダーリュウガ"],["平成","仮面ライダーリュウガ(DCD)"],["平成","仮面ライダールパン"],["平成","仮面ライダーレイ"],["平成","仮面ライダーレンゲル"],["平成","仮面ライダーレンゲル(DCD)"],["平成","仮面ライダーレーザー"],["平成","仮面ライダーローグ"],["平成","仮面ライダーワイズマン(白い魔法使い)"],["平成","仮面ライダー凍鬼"],["平成","仮面ライダー剛鬼"],["平成","仮面ライダー勝鬼"],["平成","仮面ライダー天鬼"],["平成","仮面ライダー威吹鬼"],["平成","仮面ライダー威吹鬼(DCD)"],["平成","仮面ライダー幽汽"],["平成","仮面ライダー弾鬼"],["平成","仮面ライダー斬鬼"],["平成","仮面ライダー斬鬼(DCD)"],["平成","仮面ライダー朱鬼"],["平成","仮面ライダー歌舞鬼"],["平成","仮面ライダー煌鬼"],["平成","仮面ライダー王蛇"],["平成","仮面ライダー羽撃鬼"],["平成","仮面ライダー蛮鬼"],["平成","仮面ライダー裁鬼"],["平成","仮面ライダー西鬼"],["平成","仮面ライダー轟鬼"],["平成","仮面ライダー轟鬼(DCD)"],["平成","仮面ライダー鋭鬼"],["平成","仮面ライダー闘鬼"],["平成","仮面ライダー電王"],["平成","仮面ライダー電王(DCD)"],["平成","仮面ライダー響鬼"],["平成","仮面ライダー響鬼(DCD)"],["平成","仮面ライダー風魔"],["平成","仮面ライダー龍騎"],["平成","仮面ライダー龍騎(DCD)"],["平成","仮面戦隊ゴライダー"],["平成","古代王 仮面ライダーオーズ"],["昭和","スカイライダー"],["昭和","スカイライダー（RX）"],["昭和","スカイライダー（ZX）"],["昭和","スカイライダー（スーパー1）"],["昭和","ライダーマン"],["昭和","ライダーマン(RX)"],["昭和","ライダーマン（X）"],["昭和","ライダーマン（ZX）"],["昭和","ライダーマン（スカイライダー）"],["昭和","ライダーマン（ストロンガー）"],["昭和","ライダーマン（スーパー1）"],["昭和","仮面ライダー1号"],["昭和","仮面ライダー1号（RX）"],["昭和","仮面ライダー1号（V3）"],["昭和","仮面ライダー1号（X）"],["昭和","仮面ライダー1号（ZX）"],["昭和","仮面ライダー1号（スカイライダー）"],["昭和","仮面ライダー1号（ストロンガー）"],["昭和","仮面ライダー2号"],["昭和","仮面ライダー2号（RX）"],["昭和","仮面ライダー2号（V3）"],["昭和","仮面ライダー2号（X）"],["昭和","仮面ライダー2号（ZX）"],["昭和","仮面ライダー2号（スカイライダー）"],["昭和","仮面ライダー2号（ストロンガー）"],["昭和","仮面ライダー2号（スーパー1）"],["昭和","仮面ライダーBLACK"],["昭和","仮面ライダーBLACK RX"],["昭和","仮面ライダーBLACK（RX）"],["昭和","仮面ライダーV3"],["昭和","仮面ライダーV3（RX）"],["昭和","仮面ライダーV3（X）"],["昭和","仮面ライダーV3（ZX）"],["昭和","仮面ライダーV3（スカイライダー）"],["昭和","仮面ライダーV3（ストロンガー）"],["昭和","仮面ライダーV3（スーパー1）"],["昭和","仮面ライダーX"],["昭和","仮面ライダーX（RX）"],["昭和","仮面ライダーX（ZX）"],["昭和","仮面ライダーX（スカイライダー）"],["昭和","仮面ライダーX（ストロンガー）"],["昭和","仮面ライダーX（スーパー1）"],["昭和","仮面ライダーZX"],["昭和","仮面ライダーZX（RX）"],["昭和","仮面ライダーアマゾン"],["昭和","仮面ライダーアマゾン（RX）"],["昭和","仮面ライダーアマゾン（ZX）"],["昭和","仮面ライダーアマゾン（スカイライダー）"],["昭和","仮面ライダーアマゾン（ストロンガー）"],["昭和","仮面ライダーアマゾン（スーパー1）"],["昭和","仮面ライダーストロンガー"],["昭和","仮面ライダーストロンガー（RX）"],["昭和","仮面ライダーストロンガー（ZX）"],["昭和","仮面ライダーストロンガー（スカイライダー）"],["昭和","仮面ライダーストロンガー（スーパー1）"],["昭和","仮面ライダースーパー1（ZX）"],["昭和","仮面ライダースーパー１（RX）"],["番外","仮面ライダー"],["番外","仮面ライダー1号"],["番外","仮面ライダー1号（THE NEXT）"],["番外","仮面ライダー2号"],["番外","仮面ライダー2号（THE NEXT）"],["番外","仮面ライダーBLACK SUN"],["番外","仮面ライダーSHADOWMOON"],["番外","仮面ライダーV3"],["番外","仮面ライダーW"],["番外","仮面ライダーZO"],["番外","仮面ライダーアクセル"],["番外","仮面ライダーアマゾンアルファ"],["番外","仮面ライダーアマゾンオメガ"],["番外","仮面ライダーアマゾンシグマ"],["番外","仮面ライダーアマゾンネオ"],["番外","仮面ライダーアマゾンネオアルファ"],["番外","仮面ライダーシン"],["番外","仮面ライダー第0号"],["番外","仮面ライダー第2+1号"],["番外","仮面ライダー第2号"],["番外","仮面ライダーＪ"]];
+const classes=[['スタンダード',4.65,11,104,76],['スピード',5.65,9,94,67],['パワー',3.9,14,120,80],['リーチ',4.3,10,102,91]];
+const seen=new Set();
+const heroes=[...starter.flatMap(([a,n])=>n.split('|').map(n=>[a,n])),...extra].filter(([,n])=>!seen.has(n.normalize('NFKC'))&&seen.add(n.normalize('NFKC'))).map(([era,name],i)=>{
+ let type=i%4;
+ let color=era==='戦隊' && /レッド|^アカ|ウルフ|モモタロウ|クワガタ/.test(name)?'#ff626d':palette[i%8];
+ if(era==='戦隊'&& /ブルー|^アオ|レオン/.test(name))color='#61acff';
+ if(era==='戦隊'&& /イエロー|^キレ|ティラノ$/.test(name))color='#ffd06a';
+ if(era==='戦隊'&& /グリーン|^ミド|イーグル/.test(name))color='#52dd9c';
+ if(era==='戦隊'&& /ピンク|^モモレンジャー/.test(name))color='#ff91d9';
+ return {era,name,i,type,color,label:classes[type][0]};
+});
+const enemies=[
+ ['スラッグ兵','終電後の高架下','#dc6b9d',86,2.5],
+ ['クロム・ビースト','鋼鉄の貨物区','#cb9bff',100,3.2],
+ ['ヴォイド・ランサー','雨の展望回廊','#ff8366',110,3.5],
+ ['ネオン・レイス','夜明け前のタワー','#ffcb7d',122,3.8],
+ ['ヘクス将軍','空中要塞','#82aaff',138,3.95],
+ ['ノクス皇帝','時空の裂け目','#ff706c',150,4.15]
+];
+const keys=new Set(), sparks=[], audio={on:false,ctx:null};
+let selected=0,stage=0,difficulty=1,mode='menu',p,e,scene=0,kick=null,shake=0,t=0,last=0,acc=0,brain=0,best=0;
+try{best=Number(localStorage.getItem('cross-heroes-best'))||0}catch{}
+function sound(freq,secs=.13,shape='triangle'){
+ if(!audio.on||!audio.ctx)return;
+ const time=audio.ctx.currentTime,osc=audio.ctx.createOscillator(),vol=audio.ctx.createGain();
+ osc.frequency.setValueAtTime(freq,time);osc.frequency.exponentialRampToValueAtTime(Math.max(30,freq*.54),time+secs);
+ osc.type=shape;vol.gain.setValueAtTime(.085,time);vol.gain.exponentialRampToValueAtTime(.001,time+secs);
+ osc.connect(vol);vol.connect(audio.ctx.destination);osc.start(time);osc.stop(time+secs);
+}
+$('sound').onclick=()=>{if(!window.AudioContext)return;audio.on=!audio.on;if(audio.on){audio.ctx??=new AudioContext();audio.ctx.resume();sound(370)}$('sound').textContent='音：'+(audio.on?'オン':'オフ');$('sound').setAttribute('aria-pressed',audio.on);};
+function renderRoster(refocus){
+ const q=$('search').value.trim().normalize('NFKC').toLowerCase(),a=$('filter').value;
+ const list=heroes.filter(h=>(!a||h.era===a)&&h.name.normalize('NFKC').toLowerCase().includes(q));
+ $('count').textContent=list.length+' / '+heroes.length+' 名';
+ $('grid').replaceChildren();
+ const frag=document.createDocumentFragment();
+ for(const h of list){const b=document.createElement('button');b.className='card';b.style.setProperty('--c',h.color);b.dataset.id=h.i;b.setAttribute('aria-pressed',h.i===selected);b.append(h.name);const sm=document.createElement('small');sm.textContent=h.era+' ／ '+h.label;b.append(sm);b.onclick=()=>{selected=h.i;if(mode==='menu'||mode==='lost'||mode==='won'||mode==='clear'){$('detail').textContent=h.name+'で出撃できます。';if(mode==='menu')prepare();}refresh();renderRoster(true);};frag.append(b);}
+ if(!list.length){const msg=document.createElement('p');msg.textContent='一致するヒーローが見つかりません。';frag.append(msg);}
+ const scroll=$('grid').scrollTop;$('grid').append(frag);$('grid').scrollTop=scroll;
+ if(refocus)$('grid').querySelector('[data-id="'+selected+'"]')?.focus({preventScroll:true});
+}
+$('search').oninput=()=>renderRoster();$('filter').onchange=()=>renderRoster();
+function actor(character,x,max,speed,enemy=false){
+ return {character,x,y:FLOOR,v:0,f:enemy?-1:1,max,hp:max,speed,enemy,atk:0,cd:0,hurt:0,guard:false,move:false,queued:false};
+}
+function prepare(){
+ const h=heroes[selected],c=classes[h.type],m=enemies[stage];
+ p=actor(h,262,c[3],c[1]);e=actor({name:m[0],color:m[2],i:801+stage},690,m[3]+difficulty*9,m[4]+difficulty*.26,true);
+ p.energy=46;e.energy=0;scene=0;kick=null;sparks.length=0;shake=0;brain=0;
+}
+function refresh(){ $('status').textContent='選択：'+heroes[selected].name+'  ／  '+(mode==='fight'?'出撃中：'+p.character.name:'最高クリア：'+best+' / '+enemies.length); }
+function overlay(next,title,desc,btn){
+ mode=next;$('caption').textContent='MISSION '+String(stage+1).padStart(2,'0')+' / 06  ·  '+enemies[stage][1];
+ $('result').textContent=title;$('detail').textContent=desc;$('start').textContent=btn;$('overlay').hidden=false;
+ $('reset').hidden=next==='menu'||next==='paused';refresh();
+}
+function start(restart=false){
+ if(!restart&&mode==='paused'){mode='fight';$('overlay').hidden=true;refresh();return;}
+ if(restart||mode==='clear')stage=0;else if(mode==='won')stage++;
+ difficulty=Number($('difficulty').value);prepare();mode='fight';$('overlay').hidden=true;keys.clear();refresh();sound(440,.20);
+}
+$('start').onclick=()=>start();$('reset').onclick=()=>start(true);
+function togglePause(){
+ if(mode==='fight'){keys.clear();overlay('paused','PAUSE','戦闘を一時停止しました。','再開');$('start').focus();}
+ else if(mode==='paused')start();
+}
+function input(k){
+ if(k==='Escape'){togglePause();return;}
+ if(mode!=='fight'||kick)return;
+ if(k==='ArrowUp'&&p.y>=FLOOR&&p.hurt===0){p.v=-12.8;sound(245,.09);}
+ if(k==='j')attack(p);
+ if(k==='l'&&p.energy>=100&&p.hp&&e.hp){
+  const set=heroes.filter(h=>h!==p.character&&h.era==='戦隊'), allies=[p.character];
+  for(let era of ['昭和','平成','令和']){const a=heroes.filter(h=>h!==p.character&&h.era===era);if(a.length)allies.push(a[(stage*7+p.character.i)%a.length]);}
+  for(let i=0;i<2;i++)allies.push(set[(stage*3+i)%set.length]);
+  p.energy=0;kick={age:0,flag:false,allies,start:p.x,side:p.f};p.atk=0;e.atk=0;p.guard=false;e.guard=false;
+  sound(490,.25,'sawtooth');
+ }
+}
+const accepted=new Set(['ArrowLeft','ArrowRight','ArrowUp','j','k','l','Escape']);
+window.addEventListener('keydown',ev=>{const k=ev.key.length===1?ev.key.toLowerCase():ev.key;if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)||!accepted.has(k))return;ev.preventDefault();keys.add(k);if(!ev.repeat)input(k);});
+window.addEventListener('keyup',ev=>keys.delete(ev.key.length===1?ev.key.toLowerCase():ev.key));
+window.addEventListener('blur',()=>keys.clear());
+for(const b of document.querySelectorAll('[data-key]')){
+ const k=b.dataset.key;
+ b.onpointerdown=ev=>{if(ev.button!==0)return;ev.preventDefault();b.setPointerCapture(ev.pointerId);keys.add(k);input(k);};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(k);
+ b.onclick=ev=>{if(ev.detail===0)input(k);};
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function attack(a){
+ if(a.cd||a.hurt||a.guard||!a.hp)return;
+ a.atk=a.enemy?29:21;a.cd=a.enemy?45-difficulty*4:classes[a.character.type][2]>12?31:25;a.queued=true;
+ sound(a.enemy?100:165,.12,'square');
+}
+function emit(x,y,color,count,power=1){
+ for(let i=0;i<count;i++){const ang=Math.random()*6.283,vel=(1+Math.random()*7)*power,n=14+Math.random()*19;sparks.push({x,y,vx:Math.cos(ang)*vel,vy:Math.sin(ang)*vel,n,life:n,color});}
+}
+function damage(a,b,n,special=false){
+ const blocked=b.guard&&!special&&b.f===(a.x>b.x?1:-1);
+ b.hp=Math.max(0,b.hp-(blocked?Math.max(1,Math.floor(n*.23)):n));
+ b.hurt=blocked?4:special?35:13;b.atk=0;b.x=clamp(b.x+a.f*(blocked?7:special?65:25),42,918);
+ if(!special)p.energy=Math.min(100,p.energy+(a===p?(blocked?8:16):blocked?13:12));
+ shake=special?15:blocked?2:6;emit(b.x,b.y-52,blocked?'#9eeeff':special?'#fff1a0':b.character.color,special?80:15,special?2:1);
+ sound(blocked?260:special?78:120,special?.46:.16,'sawtooth');
+}
+function end(){
+ if(e.hp<=0){
+  best=Math.max(best,stage+1);try{localStorage.setItem('cross-heroes-best',String(best))}catch{}
+  if(stage===5){overlay('clear','ALL CLEAR','すべての敵を撃破しました。','もう一周');return;}
+  overlay('won','MISSION CLEAR','敵を撃破！ 次のステージでは、別のヒーローも選べます。','次のステージ');
+ }else if(p.hp<=0)overlay('lost','RETRY?','ガードでも必殺ゲージがたまります。','もう一度');
+ else if(scene>=120*60)overlay('lost','TIME UP','時間切れ。もう一度挑戦できます。','リトライ');
+}
+function tick(){
+ if(mode!=='fight')return;
+ if(shake>0)shake--;
+ for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=.17;if(--s.n<=0)sparks.splice(i,1);}
+ if(kick){
+  kick.age++;
+  if(kick.age===42){damage(p,e,51+classes[p.character.type][2],true);kick.flag=true;}
+  if(kick.age>70){p.x=clamp(e.x-kick.side*110,52,908);p.y=FLOOR;p.v=0;kick=null;end();}
+  return;
+ }
+ scene++;
+ p.f=e.x>=p.x?1:-1;e.f=-p.f;let gap=Math.abs(p.x-e.x);
+ p.guard=keys.has('k')&&!p.hurt&&!p.atk&&p.y===FLOOR;
+ let dir=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);
+ p.move=!!dir&&!p.guard&&!p.hurt;
+ if(p.move)p.x+=dir*p.speed*(p.atk?.35:1);
+ e.move=false;brain=Math.max(0,brain-1);
+ if(!e.hurt&&!e.atk){
+  if(brain===0){e.guard=gap<120&&Math.random()<.10+difficulty*.12;brain=e.guard?14+Math.random()*17:9+Math.random()*10;}
+  if(!e.guard&&gap>74){e.move=true;e.x+=e.f*e.speed;}
+  else if(!e.guard&&gap<=95&&e.cd===0)attack(e);
+ }
+ for(const a of [p,e]){
+  if(a.cd>0)a.cd--;if(a.hurt>0)a.hurt--;
+  if(a.y<FLOOR||a.v<0){a.y=Math.min(FLOOR,a.y+a.v);a.v+=.66;if(a.y===FLOOR)a.v=0;}
+  a.x=clamp(a.x,42,918);
+ }
+ gap=Math.abs(p.x-e.x);
+ if(gap<53&&Math.abs(p.y-e.y)<62){const d=(53-gap)/2;p.x=clamp(p.x-d*p.f,42,918);e.x=clamp(e.x+d*p.f,42,918);}
+ for(const [a,b] of [[p,e],[e,p]]){
+  if(a.atk>0){a.atk--;const hitAt=a.enemy?12:12;
+   if(a.queued&&a.atk===hitAt){a.queued=false;let range=a.enemy?86:classes[a.character.type][4];
+    if(Math.abs(a.x-b.x)<range&&Math.abs(a.y-b.y)<82)damage(a,b,a.enemy?(8+stage+2*difficulty):classes[a.character.type][2]);}}
+ }
+ if(scene%45===0)p.energy=Math.min(100,p.energy+1);
+ if(!p.hp||!e.hp||scene>=7200)end();
+}
+
+function poly(pts,fill,stroke){
+ g.beginPath();g.moveTo(...pts[0]);for(const z of pts.slice(1))g.lineTo(...z);g.closePath();g.fillStyle=fill;g.fill();
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();}
+}
+function limb(a,b,c,width,color){
+ g.lineJoin='round';g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineWidth=width+5;g.strokeStyle='#0b1223';g.stroke();g.lineWidth=width;g.strokeStyle=color;g.stroke();
+}
+function model(h,x,y,face,pose='',frame=0,scale=1){
+ const col=h.color, fl=pose==='hit'&&frame%6<3, bolt=fl?'#fff':col, rev=h.i>=800, ranger=h.era==='戦隊';
+ const run=pose==='run'?Math.sin(frame*.3)*16:0, breath=Math.sin(frame*.08)*1.5, lean=pose==='guard'?7:pose==='hit'?-11:pose==='strike'?11:0;
+ g.save();g.translate(x,y);g.scale(face*scale,scale);
+ if(pose==='kick')g.rotate(-.3);
+ const hx=lean+3, hy=-91+breath;
+ const leg1=pose==='kick'?[59,-14]:[20+run,-2],leg2=pose==='kick'?[14,12]:[-20-run,-2];
+ limb([-11,-41],[-16,-19],leg2,16,'#283856');
+ limb([12,-41],pose==='kick'?[29,-13]:[15+run*.6,-21],leg1,17,bolt);
+ if(!ranger&&!rev&&(h.i%4===0||h.i<2)){
+  poly([[-9,-80],[-26,-80],[-47-Math.sin(frame*.12)*10,-60],[-23,-63]],'#ed516e','#18243c');
+ }
+ limb([-18,-69],[-29,-54],[pose==='kick'?-26:-14,-51],13,'#283856');
+ poly([[-25,-73],[-15,-81],[16,-81],[25,-72],[17,-46],[9,-37],[-14,-40],[-23,-53]],'#1e2b46','#536887');
+ poly([[-23,-72],[-14,-78],[19,-75],[15,-56],[1,-50],[-17,-59]],bolt,'#141e33');
+ poly([[-18,-71],[-5,-68],[0,-55],[4,-67],[16,-70],[9,-55],[0,-49],[-8,-55]],ranger?'#f3faff':'#111b32');
+ poly([[-17,-48],[17,-48],[18,-41],[-16,-41]],'#d8e4f0','#222944');
+ g.fillStyle='#fff4ad';g.fillRect(-4,-47,9,6);
+ limb([20,-71],pose==='strike'?[38,-59]:[28,-51],pose==='strike'?[63,-62]:pose==='guard'?[28,-82]:[12,-61],14,bolt);
+ let v=h.i%5;
+ poly([[hx-18,hy+8],[hx-24,hy-3],[hx-18,hy-18],[hx-7,hy-23-v],[hx+11,hy-21],[hx+22,hy-11],[hx+22,hy+5],[hx+12,hy+15],[hx-7,hy+15]],'#11192f','#647d98');
+ poly([[hx-22,hy-4],[hx-18,hy-18],[hx-7,hy-23-v],[hx+11,hy-21],[hx+22,hy-11],[hx+13,hy-9],[hx-8,hy-11]],bolt,'#12233c');
+ if(!ranger){
+  poly([[hx-11,hy-17],[hx-15-v*2,hy-32-(rev?7:0)],[hx-5,hy-23],[hx,hy-18]],bolt,'#283754');
+  poly([[hx+5,hy-19],[hx+16+v,hy-37],[hx+18,hy-19],[hx+12,hy-14]],bolt,'#283754');
+  poly([[hx-16,hy-6],[hx-6,hy-9],[hx,hy-1],[hx-7,hy+4],[hx-13,hy+1]],'#fff1b6');
+  poly([[hx+4,hy-1],[hx+9,hy-8],[hx+19,hy-8],[hx+18,hy+1],[hx+12,hy+4]],rev?'#ff9ad0':'#c7fffc');
+ }else poly([[hx-18,hy-6],[hx-8,hy-10],[hx+19,hy-9],[hx+20,hy-2],[hx+11,hy+2],[hx-11,hy]],'#e3f4fa','#111728');
+ poly([[hx-8,hy+7],[hx+11,hy+7],[hx+10,hy+12],[hx-5,hy+12]],'#d3ddee');
+ g.restore();
+}
+function background(){
+ const colors=[['#112945','#354464'],['#141e32','#674456'],['#183047','#23536c'],['#291e41','#563e6f'],['#162b52','#222b3e'],['#2c1738','#79415c']];
+ const [a,b]=colors[stage], sky=g.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,a);sky.addColorStop(1,b);g.fillStyle=sky;g.fillRect(0,0,W,H);
+ const cx=695-stage*78,cy=140;
+ g.beginPath();g.arc(cx,cy,57+stage*2,0,7);g.fillStyle=stage===5?'#f48f96':'#b5e5ee';g.fill();
+ for(let layer=0;layer<2;layer++){
+  for(let i=0;i<27;i++){const x=i*39-layer*17;const ht=25+((i*47+stage*77+layer*19)%112);
+   const y=FLOOR-35-ht+layer*15;g.fillStyle=layer?'#101e36':'#273952';g.fillRect(x,y,25+((i*7)%23),FLOOR-y);
+   g.fillStyle=layer?'#d2be8277':'#a8d4e151';for(let s=0;s<5;s++)if((s+i)%3!==1)g.fillRect(x+6+(s%2)*10,y+8+Math.floor(s/2)*13,3,4);
+  }
+ }
+ g.fillStyle='#0a1425';g.fillRect(0,FLOOR,W,H-FLOOR);g.fillStyle='#6087a3';g.fillRect(0,FLOOR,960,2);
+ g.strokeStyle='#294765';g.lineWidth=1;for(let i=-6;i<20;i++){g.beginPath();g.moveTo(480+i*38,FLOOR);g.lineTo(480+i*110,H);g.stroke();}
+ for(let i=1;i<5;i++)g.fillRect(0,FLOOR+i*i*5,W,1);
+ if(stage===2){g.strokeStyle='#b6e1f051';for(let i=0;i<52;i++){let x=(i*101+t*3)%W,y=(i*71+t*10)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-7,y+17);g.stroke();}}
+}
+function label(str,x,y,size=16,color='#eef8ff',align='left'){
+ g.fillStyle=color;g.font='900 '+size+'px system-ui';g.textAlign=align;g.fillText(str,x,y);
+}
+function bar(x,y,w,h,ratio,color,rtl=false){
+ g.fillStyle='#071322';g.fillRect(x-2,y-2,w+4,h+4);g.fillStyle='#35475a';g.fillRect(x,y,w,h);
+ const m=w*clamp(ratio,0,1);g.fillStyle=color;g.fillRect(rtl?x+w-m:x,y,m,h);g.fillStyle='#ffffff36';g.fillRect(rtl?x+w-m:x,y,m,2);
+}
+function dashFx(k){
+ const q=k.age/70, target=e.x, count=heroes.length;
+ g.fillStyle='#071024c0';g.fillRect(0,100,W,255);
+ if(q<.60){
+  const step=5,cols=Math.ceil(count/step);
+  for(let i=0;i<count;i++){
+   const row=i%step,col=Math.floor(i/step), spread=1+Math.sin(q*Math.PI)*.25;
+   const x=((col+.5)/cols*W-480)*spread+480+k.side*q*130;
+   g.globalAlpha=.7;g.fillStyle=heroes[i].color;
+   const y=176+30*row, f=k.side;
+   g.fillRect(x-1,y-15,4,4);
+   poly([[x-3*f,y-11],[x+3*f,y-10],[x+8*f,y-13],[x+12*f,y-12],[x+8*f,y-9],[x+2*f,y-6],[x-f,y-4],[x-4*f,y-6],[x-6*f,y-4],[x-8*f,y-5],[x-5*f,y-9]],heroes[i].color);
+   g.globalAlpha=1;
+  }
+ }
+ for(let i=k.allies.length-1;i>=0;i--){
+  const a=k.allies[i], off=Math.max(0,(k.age-i*3))/42, from=k.start-k.side*(i*80);
+  const x=from+(target+25*k.side-from)*Math.min(1.35,off);
+  const y=FLOOR-154*Math.sin(Math.min(1,off)*Math.PI*.91)-i*13;
+  g.strokeStyle=a.color;g.globalAlpha=.45;g.lineWidth=6;g.beginPath();g.moveTo(x-110*k.side,y-22);g.lineTo(x+8*k.side,y-22);g.stroke();g.globalAlpha=1;
+  model(a,x,y,k.side,'kick',t,i===0?1.12:.77);
+ }
+ if(k.age>=40&&k.age<=55){
+  const r=(k.age-39)*7;g.strokeStyle='#fff786';g.lineWidth=Math.max(1,8-r/18);g.beginPath();g.arc(target,e.y-46,r,0,Math.PI*2);g.stroke();
+ }
+ label('全員ライダーキック！',480,125,36,'#fff2a7','center');
+ label('全 '+count+' 名 ／ ライダー ＆ 戦隊',480,150,15,'#ffffff','center');
+}
+function draw(){
+ background();g.save();
+ if(shake&&!matchMedia('(prefers-reduced-motion: reduce)').matches)g.translate(Math.sin(t*1.4)*shake*.6,Math.sin(t*.76)*shake*.33);
+ for(const a of [p,e]){
+  g.fillStyle='#0008';g.beginPath();g.ellipse(a.x,FLOOR+3,31,6,0,0,7);g.fill();
+  if(a===p&&kick)continue;
+  model(a.character,a.x,a.y,a.f,a.hurt?'hit':a.atk?'strike':a.guard?'guard':a.move?'run':'idle',t,a.enemy?1+stage*.045:1);
+  if(a.guard){g.beginPath();g.arc(a.x+a.f*7,a.y-51,47,a.f>0?-1.15:1.95,a.f>0?1.15:4.25);g.strokeStyle='#82d9ff9a';g.lineWidth=3;g.stroke();}
+ }
+ if(kick)dashFx(kick);
+ for(const s of sparks){g.globalAlpha=s.n/s.life;g.fillStyle=s.color;g.fillRect(s.x,s.y,4,4);}
+ g.globalAlpha=1;g.restore();
+ g.fillStyle='#081628e8';g.fillRect(0,0,W,88);
+ label(p.character.name,24,26,21);label(e.character.name,936,26,21,'#eef8ff','right');
+ bar(24,37,385,16,p.hp/p.max,'#5aebad');bar(551,37,385,16,e.hp/e.max,'#ff788a',true);
+ bar(24,63,210,8,p.energy/100,p.energy===100?'#fff18b':'#57cffe');
+ label(p.energy===100?'L：全員ライダーキック':'必殺 '+p.energy+'%',245,72,14,p.energy===100?'#fff793':'#d5e9fe');
+ label(String(Math.max(0,120-Math.floor(scene/60))),480,53,36,'#fff4c7','center');
+ label('STAGE '+(stage+1)+' / 6',480,76,12,'#aed6eb','center');
+ label(enemies[stage][1],936,72,13,'#abd2e1','right');
+}
+function frame(now){if(!last)last=now;acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){t++;tick();acc-=1000/60;}draw();requestAnimationFrame(frame);}
+prepare();renderRoster();refresh();requestAnimationFrame(frame);
+</script></body></html>
